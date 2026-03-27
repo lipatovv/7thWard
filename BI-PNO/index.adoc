@@ -1,0 +1,128 @@
+== Projekt 1: Úloha 1 - Násobička čísel v doplňkovém kódu
+
+=== Implementační platforma
+
+Přípravek Digilent Basys 3.
+
+
+=== Popis chování
+
+Sériová násobička čísel v doplňkovém kódu. Násobí dvě osmibitová čísla(A, B) bit po bitu postupně v osmi hodinových taktech. Ovládá se tlačítky:
+
+Platnost hodnoty A je potvrzena stiskem tlačítka BTN0. Následně je obdobně zadána hodnota činitele B a potvrzena stiskem tlačítka BTN1. Po zadání obou činitelů je provedeno násobení a 16ti bitový součin je zobrazen na sedmisegmetovém displeji a obvod se vrací do počátečního stavu. Vstupní hodnoty A a B je možno zobrazit na tomtéž sedmisegmentovém displeji při stisku (a podržení) tlačítka BTN3.
+
+
+=== Blokové schéma datové cesty
+
+
+image:images/datapath.png[width="500"]
+
+
+=== Graf přechodů a výstupů řadiče
+
+image:images/fsm.png[width="500"]
+
+=== Archiv se soubory
+
+link:pr1/nasobicka.zip[Projekt1-Seriova_Nasobicka_DK.zip]
+
+=== Popis souborů
+
+[options="autowidth"]
+
+|====
+^h|  Soubor                                               ^h|  Popis
+| link:pr1/datapath.vhd[datapath.vhd]                       | datová cesta
+| link:pr1/controller.vhd[controller.vhd]                   | řídící jednotka
+| link:pr1/final.vhd[final.vhd]                             | top-level entita (pro verifikaci)
+| link:pr1/tb_nasobicka.vhd[tb_nasobicka.vhd]               | testbench - kontrola správnosti výsledků je zabudována do testbenche
+| link:pr1/hex2seg.vhd[hex2seg.vhd]                         | převodník na sedmisegmentovky
+| link:pr1/debouncer.vhd[debouncer.vhd]                     | debounce na tlačítka
+| link:pr1/onboard.vhd[onboard.vhd]                         | top-level entita + displej (pro validaci - nahrání do přípravku)
+| link:pr1/hex2seg-basys3.xdc[hex2seg-basys3.xdc]           | přiřazení pinů
+|====
+
+
+== Projekt 2: Úloha 10 - VGA, Ambient Ligth Sensor a Rottary button
+
+
+=== Rozdělení rolí
+
+[options="autowidth"]
+|====
+| 1. tým   | Khristoforova Viktoriia
+| 2. tým   | Volovod Mykola
+| 3. tým   | Lipatov Hordii
+|====
+
+
+=== Implementační prostředí
+
+Přípravek: Digilent Basys 3.
+Monitor: VGA monitor.
+Ligth Sensor: Digilent Pmod ALS(Ambient Light Sensor).
+Rottary button: Digilent Pmod ENC(Rotary Encoder).
+
+
+=== Popis chování
+
+Navržený systém integruje tři hlavní moduly (VGA, ALS a ROTARY) do jednoho celku, který umožňuje interaktivní ovládání grafického prvku na monitoru.
+
+* **VGA zobrazení:** Modul generuje synchronizační signály pro rozlišení 640x480 pixelů. Na obrazovce vykresluje čtverec o velikosti 20x20 pixelů. Pozice čtverce na ose X je pevně stanovena na hodnotu 310, zatímco pozice na ose Y je dynamicky měněna na základě dat ze senzoru osvětlení.
+* **Snímání okolního světla (ALS):** Modul AMBIENT komunikuje se senzorem pomocí rozhraní SPI. Pravidelně vyčítá hodnotu intenzity osvětlení, která je převedena na 8bitový vektor `Y`. Tato hodnota přímo určuje vertikální polohu čtverce.
+    **Zvolené chování:** Při zastínění senzoru (pokles intenzity světla) se čtverec pohybuje směrem dolů, při osvětlení senzoru se pohybuje směrem nahoru.
+* **Řízení barev (ROTARY):** Modul ROTARY sleduje stav rotačního kodéru. Pomocí stavového automatu mění barvu čtverce v definované škále RGB (8 stavů). Otáčením po směru hodinových ručiček se barvy mění v sekvenci od výchozí bílé (111) přes definované přechody až po černou (000) a naopak.
+* **Integrace:** Všechny moduly jsou propojeny v top-entitě, kde výstup `Y` ze senzoru slouží jako vstup pro souřadnici VGA a výstupy `RED, GREEN, BLUE` z rotačního ovladače určují barvu vykreslovaného objektu.
+
+=== Blokové schéma datové cesty
+
+**Globalní schema:**
+
+image:images/datapath2.png[width="500"]
+
+**VGA:**
+
+image:images/vgadatapath.png[width="500"]
+
+**ALS:**
+
+image:images/alsdatapath.png[width="500"]
+
+**RB:**
+
+image:images/rbdatapath.png[width="500"]
+
+=== Graf přechodů a výstupů řadiče
+
+**ALS:**
+
+image:images/fsmals.png[width="500"]
+
+**RB:**
+
+image:images/rbfsm.png[width="500"]
+
+=== Archiv se soubory
+
+link:pr2/vga_als_rb.zip[Projekt2-VGA_ALS_RB.zip]
+
+=== Popis souborů
+
+[options="autowidth"]
+|====
+^h|  Soubor                                               ^h|  Popis
+| link:pr2/VGA.vhd[VGA.vhd]                                 | top-level entita VGA (pro verifikaci)
+| link:pr2/tb_vga.vhd[tb_vga.vhd]                           | testbench VGA - kontrola správnosti výsledků je zabudována do testbenche
+| link:pr2/datapath.vhd[datapath.vhd]                       | datová cesta ALS
+| link:pr2/controller.vhd[controller.vhd]                   | řídící jednotka ALS
+| link:pr2/ambient.vhd[ambient.vhd]                         | top-level entita ALS (pro verifikaci)
+| link:pr2/tb_ambient.vhd[tb_ambient.vhd]                   | testbench ALS - kontrola správnosti výsledků je zabudována do testbenche
+| link:pr2/rotdatapath.vhd[rotdatapath.vhd]                 | datová cesta RB
+| link:pr2/rotcontroller.vhd[rotcontroller.vhd]             | řídící jednotka RB
+| link:pr2/rotary.vhd[rotary.vhd]                           | top-level entita RB (pro verifikaci)
+| link:pr2/tb_rotary.vhd[tb_rotary.vhd]                     | testbench RB - kontrola správnosti výsledků je zabudována do testbenche
+| link:pr2/rotary_golden.vhd[rotary_golden.vhd]             | software model RB pro testbench
+| link:pr2/CONSTANTS.vhd[CONSTANTS.vhd]                     | soubor konstant
+| link:pr2/DONE.vhd[DONE.vhd]                               | top-level entita (pro validaci - nahrání do přípravku)
+| link:pr2/onboard.xdc[onboard.xdc]                         | přiřazení pinů
+|====

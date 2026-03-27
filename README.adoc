@@ -1,0 +1,59 @@
+= Semestrální práce a projekty – ČVUT FIT
+Hordii Lipatov
+:toc:
+:toc-title: Obsah
+:icons: font
+
+Tento repozitář obsahuje mé vybrané semestrální práce, domácí úkoly a projekty vytvořené během studia na *Fakultě informačních technologií ČVUT v Praze* (FIT ČVUT).
+
+Repozitář je primárně zaměřen na předměty spojené s architekturou počítačů, návrhem hardwaru, číslicovými obvody a algoritmy (oborové zaměření blízké vestavným systémům / Embedded Systems).
+
+== 📁 Struktura repozitáře a předměty
+
+=== BI-AG1: Algoritmy a grafy 1
+Předmět zaměřený na algoritmizaci, datové struktury a teorii grafů.
+
+* *Obsah:* Programovací domácí úkoly (hw1, hw2, hw3).
+* *Jazyk:* C++
+* *Zaměření:* Efektivní implementace algoritmů s důrazem na časovou a prostorovou složitost. Každý úkol obsahuje vlastní dokumentaci v souborech `README.adoc`.
+
+=== BI-APS: Architektura počítačových systémů
+Předmět zabývající se vnitřním fungováním a architekturou počítačů.
+
+* *Obsah:* Návrh jednoduchého procesoru a programování na nejnižší úrovni.
+* *Technologie:* Verilog (.v), symbolický strojový jazyk (Assembly - .asm, .hex).
+* *Klíčové soubory:*
+** `Lipatov_Hordii_CPU.v` – Hardwarový popis (návrh) procesoru.
+** `Lipatov_Hordii_prog1.asm` – Testovací program v assembleru.
+
+=== BI-JPO: Jednotky počítače
+Rozšíření znalostí o hardwarových komponentách a periferních zařízeních počítačových systémů.
+
+* *Obsah:* Prezentace/dokumentace semestrální práce (`Lipatov Hordii 60.pdf`).
+
+=== BI-PNO: Praktika v návrhu číslicových obvodů
+Nejrozsáhlejší složka obsahující praktické hardwarové projekty laděné na FPGA desce (Basys 3). Práce zahrnuje tvorbu datových cest (Datapath) a řídících automatů (FSM).
+
+* *Technologie:* VHDL, Xilinx Vivado.
+* *Obsah:*
+** *pr1:* Návrh a implementace hardwarové násobičky, debounce tlačítek, zobrazení na 7-segmentovém displeji (hex2seg). Obsahuje i testbenche (`tb_nasobicka.vhd`).
+** *pr2:* Komplexnější design pracující s periferiemi. Zahrnuje obsluhu Ambient Light senzoru (`ambient.vhd`), rotačního kodéru (`rotary.vhd`) a generování obrazu přes VGA (`VGA.vhd`).
+** *images:* Schémata datových cest a stavových automatů (Datapath & FSM diagramy).
+
+== 🛠️ Použité technologie a nástroje
+
+* *Programovací jazyky:* C++, Assembly
+* *Hardware Description Languages (HDL):* VHDL, Verilog
+* *Hardware/Platformy:* FPGA Basys 3 (Artix-7)
+* *Software:* Xilinx Vivado, g++ / Make
+
+== ⚠️ Upozornění (Academic Honesty)
+Všechny zdrojové kódy v tomto repozitáři jsou veřejné primárně jako ukázka mé práce, kódu a technických dovedností pro budoucí zaměstnavatele nebo jako osobní archiv.
+
+[NOTE]
+====
+Pokud jsi současným studentem FIT ČVUT, *nekopíruj prosím tento kód pro řešení svých vlastních úkolů a projektů*. Vystavuješ se tím riziku kárného řízení za plagiátorství. Inspirace je v pořádku, ale kód si napiš sám. 😉
+====
+
+== 📄 Licence
+Tento projekt je licencován pod podmínkami specifikovanými v souboru `LICENSE` v kořenovém adresáři.

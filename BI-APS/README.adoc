@@ -1,0 +1,79 @@
+= Návrh mikroarchitektury jednocyklového procesoru
+
+== Návrh základní mikroarchitektury
+
+Navrhněte a popište v jazyce Verilog mikroarchitekturu jednocyklového 32-bitového procesoru, jehož ISA obsahuje instrukce uvedené v tabulce níže. Procesor po resetu začne vykonávat instrukce od adresy `0x00000000`. Procesor je připojený k instrukční a datové paměti dle obrázku:
+
+[cols="1,2,4,2", options="header"]
+|===
+| Instrukce | Syntax | Operace | Poznámka
+| `add`  | `add rd, rs1, rs2`      | `rd <- [rs1] + [rs2];` |
+| `addi` | `addi rd, rs1, imm11:0` | `rd <- [rs1] + imm11:0;` |
+| `and`  | `and rd, rs1, rs2`      | `rd <- [rs1] & [rs2];` |
+| `sub`  | `sub rd, rs1, rs2`      | `rd <- [rs1] - [rs2];` |
+| `srl`  | `srl rd, rs1, rs2`      | `rd <- (unsigned)[rs1] >> [rs2];` |
+| `beq`  | `beq rs1, rs2, imm12:1` | `if [rs1] == [rs2] go to [PC]+{imm12:1,'0'}; else go to [PC]+4;` |
+| `blt`  | `blt rs1, rs2, imm12:1` | `if [rs1] < [rs2] go to [PC]+{imm12:1,'0'}; else go to [PC]+4;` | signed comparison
+| `lw`   | `lw rd, imm11:0(rs1)`   | `rd <- Memory[[rs1] + imm11:0]` |
+| `sw`   | `sw rs2, imm11:0(rs1)`  | `Memory[[rs1] + imm11:0] <- [rs2];` |
+| `lui`  | `lui rd, imm31:12`      | `rd <- {imm31:12,'0000 0000 0000'};` |
+| `jal`  | `jal rd, imm20:1`       | `rd <- [PC]+4; go to [PC] + {imm20:1,'0'};` |
+| `jalr` | `jalr rd, rs1, imm11:0` | `rd <- [PC]+4; go to [rs1] + imm11:0;` |
+|===
+
+== Návrh rozšířené mikroarchitektury
+
+Přidejte do ISA procesoru implementaci následující instrukci: `floor_log`.
+
+[cols="1,2,3,4", options="header"]
+|===
+| Instrukce | Syntax | Operace | Poznámka
+| `floor_log` | `floor_log rd, rs1` | `rd <- (int)floor(log2(rs1));` | Obsah registru `rs1` je chápán jako nenulový kladný 32-bitový float v normalizovaném tvaru. Obsah registru `rd` je chápán jako celé číslo v dvojkovém doplňku. `floor()` je funkce, která vrací dolní zaokrouhlení daného čísla. `log2()` je dvojkový logaritmus.
+|===
+
+=== Kódování instrukcí:
+
+Instrukce jsou kódovány na 32 bitů (v tabulce od msb k lsb), přičemž hodnoty `rs1`, `rs2` a `rd` jsou kódovány na 5 bitů. Poslední sloupec tabulky je operační kód dané instrukce. Kódování instrukcí odpovídá specifikaci RISC-V, přesněji RV32I. Instrukce `floor_log` není součástí RV32I a tedy při jejím použití je nutno se postarat o její zakódování do strojového kódu.
+
+[options="header", cols="2,3,2,2,2,3,3"]
+|===
+| Instrukce | bit 31..25 / imm | rs2 | rs1 | funct3 | rd / imm | opcode
+| `add`       | `0000000` | `rs2` | `rs1` | `000` | `rd` | `0110011`
+| `addi`      | `imm[11:0]` | | `rs1` | `000` | `rd` | `0010011`
+| `and`       | `0000000` | `rs2` | `rs1` | `111` | `rd` | `0110011`
+| `sub`       | `0100000` | `rs2` | `rs1` | `000` | `rd` | `0110011`
+| `srl`       | `0000000` | `rs2` | `rs1` | `101` | `rd` | `0110011`
+| `beq`       | `imm[12\|10:5]` | `rs2` | `rs1` | `000` | `imm[4:1\|11]` | `1100011`
+| `blt`       | `imm[12\|10:5]` | `rs2` | `rs1` | `100` | `imm[4:1\|11]` | `1100011`
+| `lw`        | `imm[11:0]` | | `rs1` | `010` | `rd` | `0000011`
+| `sw`        | `imm[11:5]` | `rs2` | `rs1` | `010` | `imm[4:0]` | `0100011`
+| `lui`       | `imm[31:12]` | | | | `rd` | `0110111`
+| `jal`       | `imm[20\|10:1\|11\|19:12]` | | | | `rd` | `1101111`
+| `jalr`      | `imm[11:0]` | | `rs1` | `000` | `rd` | `1100111`
+| `floor_log` | `000000000000` | | `rs1` | `000` | `rd` | `0001011`
+|===
+
+== Program S
+
+V datové paměti je uloženo pole kladných 32-bitových čísel v plovoucí řádové čárce v jednoduché přesnosti (IEEE-754) v normalizovaném tvaru představující výsledek měření nějaké fyzikální veličiny (například intenzita osvětlení nějaké scény). Tyto data chceme prezentovat uživateli jemu přirozenou formou (například zobrazit na display). Nicméně, mění-li se fyzikální podněty působící na lidské smysly řadou geometrickou, vnímá člověk jejich změnu v řadě aritmetické (viz Weberův–Fechnerův zákon). Proto musíme tyto data zpracovat. Pro naše účely bude postačující všechny prvky pole nahradit celočíselnou hodnotou jejich logaritmu.
+
+*Úkol:* Napište rutinu `floor_log`, která přijímá 1 argument (normalizované kladné číslo v plovoucí řádové čárce v jednoduché přesnosti) a vrací celočíselnou hodnotou logaritmu tohoto čísla zaokrouhlenou směrem dolů. V jazyce C by této rutině odpovídala funkce s následujícím prototypem:
+
+[source,c]
+----
+int floor_log(float x);
+----
+
+Rutina tedy pro zadané `x>0` spočítá hodnotu `floor(log2(x))` a tuto hodnotu vrátí jako celé znaménkové 32-bitové číslo v dvojkovém doplňku, přičemž `floor()` je funkce, která vrací dolní zaokrouhlení daného čísla.
+
+Tuto rutinu bude nutné volat pro každý prvek pole zvlášť. Používejte volací konvenci RISC-V. Pro volání rutiny používejte instrukci `jal`, pro návrat z ní instrukci `jalr`. Pozor, nepoužívejte pseudoinstrukci `call`, která se v simulátoru RARS nahradí dvojicí instrukcí `auipc` a `jalr`. Pro implementaci rutiny postačují instrukce ze základního návrhu, tzn. není nutné implementovat instrukci `floor_log`. Pokud máte implementovanou instrukci `floor_log`, můžete ji v rutině s výhodou použít.
+
+Předpokládejte, že informace o velikosti pole a jeho počáteční adrese jsou dány fixně na adresách v datové paměti:
+
+* `0x00000004`: velikost pole (počet prvků)
+* `0x00000008`: ukazatel na začátek pole
+
+Tzn. přečtením hodnoty uložené na adrese `0x00000008` získáte adresu, kde začíná první prvek pole. Adresa `0x00000008` tedy není adresou začátku pole.
+Program může modifikovat pouze pole samotné a každý prvek pouze jeden krát.
+
+Velikost instrukční paměti je omezena na 128 slov, tedy 512 B. Důsledek: program přesahující tuto mez nebude akceptován (nebude produkovat očekávané výsledky).
